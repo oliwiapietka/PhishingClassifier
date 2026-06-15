@@ -228,6 +228,58 @@ def run_report():
     print("=" * 60)
 
 
+def run_verify():
+    """Cross-tabulate model flags vs external threat intelligence confirmation."""
+    setup_logging()
+    db = Database()
+    s = db.get_confirmed_statistics()
+
+    W = 60  # column width
+    print("\n" + "=" * W)
+    print("  VERIFICATION REPORT - Model vs. External Threat Intel")
+    print("=" * W)
+    print(f"  Total records in DB          : {s['total_in_db']}")
+    print("")
+    print("  -- Model (ML + heuristic) " + "-" * 34)
+    print(f"  Flagged by model (SUSPICIOUS+): {s['model_flagged']}")
+    print("")
+    print("  -- External APIs " + "-" * 43)
+    print(f"  Confirmed by any ext. API    : {s['externally_confirmed']}")
+    print(f"    Google Safe Browsing        : {s['gsb_count']}")
+    print(f"    VirusTotal                  : {s['vt_count']}")
+    print(f"    URLhaus                     : {s['urlhaus_count']}")
+    print("")
+    print("  -- Cross-tabulation " + "-" * 40)
+    print(f"  Model AND ext. API (true pos) : {s['confirmed_by_model']}")
+    print(f"  Model ONLY   (unconfirmed)    : {s['model_only']}")
+    print(f"  Ext. API ONLY (model missed)  : {s['external_only']}")
+
+    if s['model_flagged'] > 0:
+        precision = s['confirmed_by_model'] / s['model_flagged'] * 100
+        print("")
+        print("  -- Precision estimate " + "-" * 38)
+        print(f"  confirmed / model_flagged    : "
+              f"{s['confirmed_by_model']}/{s['model_flagged']} = {precision:.1f}%")
+        print("  (lower bound - ext. APIs lag; use --mode recheck for full picture)")
+
+    if s['confirmed_by_risk']:
+        print("")
+        print("  -- Externally confirmed by risk level " + "-" * 22)
+        for risk, count in s['confirmed_by_risk'].items():
+            print(f"    {risk:<20}: {count}")
+
+    print("=" * W)
+    db.close()
+
+
+def run_charts():
+    """Generate charts from the database."""
+    setup_logging()
+    from ml.generate_charts import generate_charts
+    output_dir = generate_charts()
+    print(f"\n[+] Charts saved to: {output_dir}")
+
+
 def run_recheck(hours_from=1440, hours_to=2160):
     """Recheck historical domains against external APIs within a timeframe."""
     setup_logging()
@@ -299,11 +351,13 @@ Examples:
   python main.py --mode train          Train the ML model
   python main.py --mode report         Export DB report
   python main.py --mode recheck --hours-from 1440 --hours-to 2160  Recheck 2-3 months old
+  python main.py --mode verify         Model vs external API confirmation
+  python main.py --mode charts         Generate PNG charts from database
         """,
     )
     parser.add_argument(
         "--mode",
-        choices=["stream", "train", "prepare", "report", "recheck"],
+        choices=["stream", "train", "prepare", "report", "recheck", "verify", "charts"],
         default="stream",
         help="Operating mode (default: stream)",
     )
@@ -333,6 +387,10 @@ Examples:
         run_report()
     elif args.mode == "recheck":
         run_recheck(hours_from=args.hours_from, hours_to=args.hours_to)
+    elif args.mode == "verify":
+        run_verify()
+    elif args.mode == "charts":
+        run_charts()
 
 
 if __name__ == "__main__":

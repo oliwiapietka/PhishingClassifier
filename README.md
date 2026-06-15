@@ -23,4 +23,7 @@ python main.py --mode report
 # for check provide api keys in .env file (example.env -> .env)
 python main.py --mode recheck --hours-from 720 --hours-to 1440
 
+# 6. Generate charts
+python main.py --mode charts
+
 ```

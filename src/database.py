@@ -181,6 +181,79 @@ class Database:
             "by_risk_level": by_risk,
         }
 
+    def get_confirmed_statistics(self):
+        """Cross-tabulate model predictions vs external threat intelligence flags.
+
+        Returns a dict with:
+          - total_in_db          : all records
+          - model_flagged        : is_phishing = 1 (SUSPICIOUS + HIGHLY-SUSPICIOUS)
+          - externally_confirmed : flagged by at least one external API
+          - confirmed_by_model   : both is_phishing=1 AND flagged externally
+          - model_only           : is_phishing=1 but NOT confirmed externally (potential FP)
+          - external_only        : flagged externally but is_phishing=0 (missed by model)
+          - gsb_count            : flagged by Google Safe Browsing
+          - vt_count             : flagged by VirusTotal
+          - urlhaus_count        : flagged by URLhaus
+          - confirmed_by_risk    : externally confirmed count per risk level
+        """
+        c = self.conn.cursor()
+
+        total = c.execute("SELECT COUNT(*) FROM detected_domains").fetchone()[0]
+
+        model_flagged = c.execute(
+            "SELECT COUNT(*) FROM detected_domains WHERE is_phishing = 1"
+        ).fetchone()[0]
+
+        ext_any = "(gsb_flagged = 1 OR vt_flagged = 1 OR urlhaus_flagged = 1)"
+
+        externally_confirmed = c.execute(
+            f"SELECT COUNT(*) FROM detected_domains WHERE {ext_any}"
+        ).fetchone()[0]
+
+        confirmed_by_model = c.execute(
+            f"SELECT COUNT(*) FROM detected_domains WHERE is_phishing = 1 AND {ext_any}"
+        ).fetchone()[0]
+
+        model_only = c.execute(
+            f"SELECT COUNT(*) FROM detected_domains WHERE is_phishing = 1 AND NOT {ext_any}"
+        ).fetchone()[0]
+
+        external_only = c.execute(
+            f"SELECT COUNT(*) FROM detected_domains WHERE is_phishing = 0 AND {ext_any}"
+        ).fetchone()[0]
+
+        gsb_count = c.execute(
+            "SELECT COUNT(*) FROM detected_domains WHERE gsb_flagged = 1"
+        ).fetchone()[0]
+
+        vt_count = c.execute(
+            "SELECT COUNT(*) FROM detected_domains WHERE vt_flagged = 1"
+        ).fetchone()[0]
+
+        urlhaus_count = c.execute(
+            "SELECT COUNT(*) FROM detected_domains WHERE urlhaus_flagged = 1"
+        ).fetchone()[0]
+
+        confirmed_by_risk = {}
+        for row in c.execute(
+            f"SELECT risk_level, COUNT(*) FROM detected_domains "
+            f"WHERE {ext_any} GROUP BY risk_level ORDER BY COUNT(*) DESC"
+        ):
+            confirmed_by_risk[row[0]] = row[1]
+
+        return {
+            "total_in_db": total,
+            "model_flagged": model_flagged,
+            "externally_confirmed": externally_confirmed,
+            "confirmed_by_model": confirmed_by_model,
+            "model_only": model_only,
+            "external_only": external_only,
+            "gsb_count": gsb_count,
+            "vt_count": vt_count,
+            "urlhaus_count": urlhaus_count,
+            "confirmed_by_risk": confirmed_by_risk,
+        }
+
     def export_csv(self, filepath):
         """Export all detections to a CSV file."""
         import csv

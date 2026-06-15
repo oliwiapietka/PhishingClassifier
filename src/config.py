@@ -42,7 +42,7 @@ MONITORED_BRANDS = [
     # ── Email & Productivity ───────────────────────────────────────
     "outlook", "office365", "onedrive", "sharepoint",
     "gmail", "icloud", "protonmail", "yahoo", "aol",
-    "hotmail", "live", "msn",
+    "hotmail", "live",
 
     # ── E-commerce & Marketplaces ──────────────────────────────────
     "ebay", "aliexpress", "alibaba", "shopify", "etsy",
@@ -75,14 +75,14 @@ MONITORED_BRANDS = [
     "bnpparibas", "societegenerale", "creditagricole",
     "lacaixa", "caixabank", "bbva",
     "unicredit", "intesasanpaolo",
-    "ingbank", "rabobank", "abn", "abnamro",
+    "rabobank", "abn", "abnamro",
     "nordea", "danske", "handelsbanken", "swedbank",
     "creditsuisse", "ubs",
     "pkobp", "mbank", "pekao", "ingbank", "santander",
     "millennium", "bnpparibas", "aliorbank", "getinbank",
 
     # ── Asian / APAC Banks ────────────────────────────────────────
-    "icbc", "ccb", "boc", "abc",
+    "icbc", "ccb", "boc",
     "dbs", "ocbc", "uob",
     "mitsubishi", "mizuho", "sumitomo",
     "commonwealthbank", "anz", "westpac", "nab",
@@ -99,16 +99,16 @@ MONITORED_BRANDS = [
     "inpost", "poczta",
 
     # ── Telecom ───────────────────────────────────────────────────
-    "tmobile", "verizon", "att",
+    "verizon", "att",
     "vodafone", "orange", "telefonica", "movistar",
     "play", "plus", "tmobile",
-    "bt", "ee", "three", "o2",
+    "bt", "three", "o2",
 
     # ── Streaming & Gaming ────────────────────────────────────────
     "spotify", "hulu", "disneyplus", "disney",
     "hbomax", "peacock", "paramount", "primevideo",
     "steam", "epicgames", "roblox", "playstation", "xbox",
-    "twitch", "origin", "battlenet", "ea",
+    "twitch", "origin", "battlenet",
 
     # ── Government & Tax (common phishing targets) ────────────────
     "irs", "hmrc", "gov", "gouv",
@@ -120,7 +120,7 @@ MONITORED_BRANDS = [
 
     # ── Insurance & Health ────────────────────────────────────────
     "aetna", "cigna", "unitedhealthcare", "kaiser",
-    "allianz", "axabanque", "axa",
+    "allianz", "axabanque",
 
     # ── Other high-value targets (PhishTank / OpenPhish frequent) ─
     "docusign", "adobe", "salesforce", "intuit",
@@ -248,7 +248,7 @@ RISKY_TLDS = [
     ".stream", ".study", ".tech", ".tk", ".top", ".vip", ".win", ".work",
     ".xin", ".xyz", ".cf",
     # Commonly seen today
-    ".site", ".icu", ".buzz", ".rest", ".fit", ".shop", ".dev", ".app",
+    ".site", ".icu", ".buzz", ".rest", ".fit", ".shop",
 ]
 
 # ─────────────────────────────────────────────
@@ -262,7 +262,7 @@ INNER_TLDS = [".com", ".net", ".org", ".gov", "-com", "-net", "-org"]
 # ─────────────────────────────────────────────
 FREE_CAS = [
     "let's encrypt", "letsencrypt", "zerossl",
-    "buypass", "ssl.com", "google trust services",
+    "buypass", "ssl.com",
 ]
 
 # ─────────────────────────────────────────────

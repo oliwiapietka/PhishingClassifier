@@ -76,6 +76,8 @@ htmlcov/
 temp/
 tmp/
 
+reports/charts
+
 # ═══════════════════════════════════════════════════════
 # Keep directory structure on GitHub (via .gitkeep files)
 # The following are explicitly NOT ignored:
